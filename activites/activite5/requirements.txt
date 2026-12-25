@@ -7,10 +7,9 @@ langchain-text-splitters
 langchain-ollama
 langchain-openai
 langchain-tavily
-langchain-mcp-adapters
 langgraph
 langgraph-cli[inmem]
-mcp[cli]>=2
+mcp[cli]>=2.3  # SDK v2 : MCPServer et Client (requis aussi par langgraph-cli)
 ddgs
 python-dotenv
 sentence-transformers
