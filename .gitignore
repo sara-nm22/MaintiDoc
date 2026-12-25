@@ -29,3 +29,7 @@ MaintiDoc_Guide_Comprehension.pdf
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Sorties locales des activités
+.langgraph_api/
+activites/activite6/sorties/

@@ -1,0 +1,7 @@
+# Activité 6 — Fine-tuning LoRA de Qwen2.5-1.5B-Instruct
+torch
+transformers>=4.56
+peft
+trl>=0.20
+datasets
+accelerate
