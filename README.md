@@ -75,3 +75,8 @@ Pour tester un autre document, sélectionner un PDF autorisé, cliquer sur **Ind
 ## Limites observées
 
 L’import prend en charge le texte sélectionnable. La figure, sa description et les deux lignes du Tableau 2 ont été préparées spécialement pour le PDF de démonstration. La question sur le nombre de têtes utilise une règle propre à cette démo. Le seuil de similarité de 0,78 est provisoire. Le routage de secours a fonctionné lors de la démo, tandis que le choix autonome par Qwen reste à valider. Les extraits affichés permettent de vérifier les réponses générées.
+
+## Activités suivantes
+
+- [Activité 5 — Agentic AI : LangChain, LangGraph et MCP](activites/activite5/README.md) : agents, mémoire, tools, middlewares, RAG agentique, LangGraph Studio, Streamlit, serveur MCP, n8n et synthèse SAV multi-agents.
+- [Activité 6 — Fine-tuning LoRA de Qwen2.5-1.5B-Instruct](activites/activite6/README.md) : évaluation de référence, entraînement LoRA, rechargement, comparaison et fusion.
