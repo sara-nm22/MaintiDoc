@@ -1,0 +1,18 @@
+# Activité 5 — Agentic AI (LangChain, LangGraph, MCP)
+langchain>=1.0
+langchain-core
+langchain-community
+langchain-experimental
+langchain-text-splitters
+langchain-ollama
+langchain-openai
+langchain-tavily
+langchain-mcp-adapters
+langgraph
+langgraph-cli[inmem]
+mcp[cli]>=2
+ddgs
+python-dotenv
+sentence-transformers
+pymupdf
+streamlit
