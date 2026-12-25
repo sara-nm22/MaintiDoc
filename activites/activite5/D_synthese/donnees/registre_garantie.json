@@ -1,0 +1,5 @@
+{
+  "PX200-0042": {"modele": "PX-200", "date_achat": "2025-03-14", "duree_mois": 24, "extension": false, "client": "Client 0042"},
+  "PX200-0007": {"modele": "PX-200", "date_achat": "2023-01-20", "duree_mois": 24, "extension": false, "client": "Client 0007"},
+  "TX50-0110":  {"modele": "TX-50",  "date_achat": "2024-11-02", "duree_mois": 12, "extension": true, "duree_extension_mois": 24, "client": "Client 0110"}
+}

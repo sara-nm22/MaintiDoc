@@ -1,0 +1,8 @@
+[
+  {"id": "px200_fig3", "manuel": "px200_manuel.md", "page": 13, "legende": "Figure 3 : Pictogrammes de l'écran LCD de la PX-200",
+   "description": "Grille de pictogrammes : cartouche noire avec une goutte (toner bas), feuille avec flèche courbée (bourrage papier), bac vide (papier absent), clé (erreur matérielle), symbole Wi-Fi barré (réseau déconnecté)."},
+  {"id": "px200_fig5", "manuel": "px200_manuel.md", "page": 18, "legende": "Figure 5 : Retrait d'une feuille coincée",
+   "description": "Deux mains tirent une feuille coincée vers le haut depuis l'ouverture du bac de la PX-200."},
+  {"id": "tx50_fig2", "manuel": "tx50_manuel.md", "page": 9, "legende": "Figure 2 : Nettoyage de la vitre du TX-50",
+   "description": "Un chiffon doux essuie la vitre d'exposition du scanner TX-50."}
+]
