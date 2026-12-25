@@ -15,8 +15,20 @@ from langchain_core.tools import StructuredTool
 from mcp import Client
 
 
+def normaliser(arguments, schema):
+    """Les petits modèles envoient parfois {"type": "string", "value": "..."} au lieu de la valeur."""
+    proprietes = schema.get("properties", {})
+    propres = {}
+    for nom, valeur in arguments.items():
+        if isinstance(valeur, dict) and "value" in valeur and proprietes.get(nom, {}).get("type") != "object":
+            valeur = valeur["value"]
+        propres[nom] = valeur
+    return propres
+
+
 def convertir_outil(client, outil):
     async def appeler(**arguments) -> str:
+        arguments = normaliser(arguments, outil.input_schema)
         resultat = await client.call_tool(outil.name, arguments=arguments)
         if resultat.is_error:
             raise RuntimeError(f"Échec de {outil.name} : {resultat.content}")
