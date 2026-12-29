@@ -33,7 +33,7 @@ def embeddings():
 @lru_cache(maxsize=1)
 def index_passages():
     documents = []
-    for manuel in sorted((DONNEES / "manuels").glob("*.md")):
+    for manuel in sorted((DONNEES / "sources").glob("*.md")):
         texte = manuel.read_text(encoding="utf-8")
         for page, titre, corps in re.findall(r"^## Page (\d+) — (.+?)\n(.*?)(?=^## |\Z)", texte, flags=re.M | re.S):
             documents.append(Document(
