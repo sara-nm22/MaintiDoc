@@ -1,11 +1,11 @@
 """Étape 2b — Rechargement de l'adaptateur LoRA sur le modèle de base, évaluation et comparaison.
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite6\\03_evaluer_adaptateur.py
+    .\\.venv\\Scripts\\python.exe -m src.taches.evaluer_adaptateur
 """
 
 from peft import PeftModel
 
-from commun import ADAPTATEUR, VAL_FILE, charger_base, comparer, evaluer, lire_jsonl
+from src.taches.modele import ADAPTATEUR, VAL_FILE, charger_base, comparer, evaluer, lire_jsonl
 
 if __name__ == "__main__":
     tokenizer, base = charger_base()

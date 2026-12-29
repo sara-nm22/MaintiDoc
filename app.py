@@ -16,6 +16,7 @@ st.navigation(
         "Maintenance": [
             st.Page("vues/equipements.py", title="Équipements", icon="🏭"),
             st.Page("vues/service_apres_vente.py", title="Service après-vente", icon="🛠️"),
+            st.Page("vues/taches.py", title="Tâches", icon="✅"),
         ],
     }
 ).run()

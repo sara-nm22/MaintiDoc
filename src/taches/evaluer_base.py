@@ -1,10 +1,10 @@
 """Étape 1 — Évaluation du modèle de base Qwen2.5-1.5B-Instruct sur validation.jsonl.
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite6\\01_evaluer_base.py
-Résultat de référence enregistré dans resultats/base.json.
+    .\\.venv\\Scripts\\python.exe -m src.taches.evaluer_base
+Résultat de référence enregistré dans data/taches/resultats/base.json.
 """
 
-from commun import BASE, VAL_FILE, charger_base, device, evaluer, lire_jsonl
+from src.taches.modele import BASE, VAL_FILE, charger_base, device, evaluer, lire_jsonl
 
 if __name__ == "__main__":
     print(f"Modèle : {BASE} | device : {device}")

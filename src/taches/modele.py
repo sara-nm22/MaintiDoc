@@ -1,4 +1,4 @@
-"""Fonctions partagées de l'Activité 6 : chargement, prédiction et évaluation.
+"""Classification des tâches : chargement du modèle affiné, prédiction et évaluation.
 
 Le modèle doit produire un objet JSON {"categorie", "priorite", "bloquant"} à partir
 d'une description de tâche. Les mêmes critères servent avant et après le fine-tuning :
@@ -11,13 +11,15 @@ from pathlib import Path
 
 import torch
 
-DOSSIER = Path(__file__).resolve().parent
+RACINE_PROJET = Path(__file__).resolve().parents[2]
+DONNEES = RACINE_PROJET / "data" / "taches"
+MODELES = RACINE_PROJET / "modeles" / "taches"  # poids non versionnés
 BASE = os.getenv("MODELE_BASE", "Qwen/Qwen2.5-1.5B-Instruct")
-TRAIN_FILE = DOSSIER / "data" / "train.jsonl"
-VAL_FILE = DOSSIER / "data" / "validation.jsonl"
-ADAPTATEUR = DOSSIER / "sorties" / "adaptateur"
-FUSIONNE = DOSSIER / "sorties" / "modele_fusionne"
-RESULTATS = DOSSIER / "resultats"
+TRAIN_FILE = DONNEES / "train.jsonl"
+VAL_FILE = DONNEES / "validation.jsonl"
+ADAPTATEUR = MODELES / "adaptateur"
+FUSIONNE = MODELES / "modele_fusionne"
+RESULTATS = DONNEES / "resultats"
 CLES = ["categorie", "priorite", "bloquant"]
 METRIQUES = ["json_valide", *CLES, "exact"]
 
@@ -40,6 +42,28 @@ def charger_base(source=BASE):
     modele = AutoModelForCausalLM.from_pretrained(source, dtype=dtype).to(device)
     modele.eval()
     return tokenizer, modele
+
+
+def charger_affine():
+    """Retourne (tokenizer, modèle) affiné : base + adaptateur LoRA, sinon modèle fusionné.
+
+    L'adaptateur passe en premier : mêmes scores, mais deux fois moins de données à lire sur le disque.
+    """
+    if (ADAPTATEUR / "adapter_config.json").exists():
+        from peft import PeftModel
+
+        tokenizer, base = charger_base()
+        return tokenizer, PeftModel.from_pretrained(base, str(ADAPTATEUR)).eval()
+    if (FUSIONNE / "config.json").exists():
+        return charger_base(str(FUSIONNE))
+    raise FileNotFoundError("Modèle affiné absent. Lance d'abord : python -m src.taches.entrainer_lora")
+
+
+def classer_tache(modele, tokenizer, description):
+    """Classe une tâche avec la consigne d'entraînement ; retourne (objet JSON ou None, texte brut)."""
+    consigne = lire_jsonl(TRAIN_FILE)[0]["messages"][0]
+    brut = predire(modele, tokenizer, [consigne, {"role": "user", "content": description}])
+    return analyser_json(brut), brut
 
 
 def predire(modele, tokenizer, messages, max_new_tokens=48):
@@ -90,7 +114,7 @@ def evaluer(modele, tokenizer, exemples, nom):
 
 
 def comparer(noms):
-    """Affiche côte à côte les scores enregistrés dans resultats/<nom>.json."""
+    """Affiche côte à côte les scores enregistrés dans data/taches/resultats/<nom>.json."""
     scores = {n: json.loads((RESULTATS / f"{n}.json").read_text(encoding="utf-8"))["scores"] for n in noms if (RESULTATS / f"{n}.json").exists()}
     print("\n" + f"{'métrique':<14}" + "".join(f"{n:>16}" for n in scores))
     for k in METRIQUES:

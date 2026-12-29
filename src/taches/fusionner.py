@@ -1,6 +1,6 @@
 """Étape 2c — Fusion de l'adaptateur LoRA avec le modèle de base et sauvegarde du modèle fusionné.
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite6\\04_fusionner.py
+    .\\.venv\\Scripts\\python.exe -m src.taches.fusionner
 
 Le modèle fusionné se recharge ensuite sans PEFT ; il est réévalué pour vérifier que la
 fusion conserve les performances de l'adaptateur.
@@ -10,7 +10,7 @@ import gc
 
 from peft import PeftModel
 
-from commun import ADAPTATEUR, FUSIONNE, VAL_FILE, analyser_json, charger_base, comparer, evaluer, lire_jsonl, predire
+from src.taches.modele import ADAPTATEUR, FUSIONNE, VAL_FILE, analyser_json, charger_base, comparer, evaluer, lire_jsonl, predire
 
 if __name__ == "__main__":
     tokenizer, base = charger_base()

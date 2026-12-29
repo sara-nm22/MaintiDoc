@@ -1,6 +1,6 @@
 """Étape 2a — Fine-tuning SFT avec LoRA sur train.jsonl, puis sauvegarde de l'adaptateur.
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite6\\02_finetuning_lora.py
+    .\\.venv\\Scripts\\python.exe -m src.taches.entrainer_lora
 
 Seul train.jsonl sert à l'entraînement : validation.jsonl reste réservé à la comparaison
 avant / après, pour ne pas sélectionner le modèle sur les données d'évaluation.
@@ -14,7 +14,7 @@ from datasets import load_dataset
 from peft import LoraConfig
 from trl import SFTConfig, SFTTrainer
 
-from commun import ADAPTATEUR, DOSSIER, RESULTATS, TRAIN_FILE, charger_base, device, dtype
+from src.taches.modele import ADAPTATEUR, MODELES, RESULTATS, TRAIN_FILE, charger_base, device, dtype
 
 
 def vers_prompt_completion(exemple):
@@ -35,7 +35,7 @@ if __name__ == "__main__":
         task_type="CAUSAL_LM",
     )
     args = SFTConfig(
-        output_dir=str(DOSSIER / "sorties" / "checkpoints"),
+        output_dir=str(MODELES / "checkpoints"),
         num_train_epochs=5,
         per_device_train_batch_size=4,
         gradient_accumulation_steps=2,

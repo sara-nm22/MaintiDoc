@@ -1,4 +1,16 @@
-# Activité 5 — Agentic AI (LangChain, LangGraph, MCP)
+# MaintiDoc : dépendances de toute l'application
+# Installer d'abord PyTorch (voir README.md).
+
+# Application et recherche documentaire
+streamlit
+pymupdf
+llama-index-core
+llama-index-readers-file
+sentence-transformers
+pillow
+psycopg[binary]
+
+# Agents LangChain et LangGraph
 langchain>=1.0
 langchain-core
 langchain-community
@@ -9,9 +21,16 @@ langchain-openai
 langchain-tavily
 langgraph
 langgraph-cli[inmem]
-mcp[cli]>=2.3  # SDK v2 : MCPServer et Client (requis aussi par langgraph-cli)
 ddgs
 python-dotenv
-sentence-transformers
-pymupdf
-streamlit
+
+# Serveurs et clients MCP
+mcp[cli]>=2.3  # SDK v2 : MCPServer et Client (requis aussi par langgraph-cli)
+
+# Classification des tâches (fine-tuning LoRA)
+torch
+transformers>=4.56
+peft
+trl>=0.20
+datasets
+accelerate
