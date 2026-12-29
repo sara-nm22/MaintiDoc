@@ -1,8 +1,32 @@
 # MaintiDoc
 
-Prototype de la Partie I réalisé par Sara Naim à l’EMSI. MaintiDoc répond à des questions sur un PDF et affiche les passages transmis au modèle avec leur page d’origine.
+Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. MaintiDoc réunit dans une seule interface Streamlit la recherche dans des documents, des agents de maintenance et la classification des tâches.
 
-## Fonctionnement
+| Page | Rôle | Code |
+|---|---|---|
+| Questions sur un PDF | Indexer un PDF, poser une question et voir les passages sources | `vues/documents.py` |
+| Conversation | Chatbot Agentic RAG (LangGraph) sur le document de démonstration | `src/agents/rag_agentique.py` |
+| Équipements | Agent qui consulte les fiches et les entretiens par un serveur MCP | `src/agents/agent_equipements.py` |
+| Service après-vente | Orchestrateur, agent documentaire multimodal et agent garantie | `src/agents/service_apres_vente.py` |
+| Tâches | Catégorie, priorité et caractère bloquant d’une tâche, avec Qwen affiné par LoRA | `src/taches/` |
+
+## Organisation
+
+```
+app.py                 point d’entrée unique (navigation)
+demarrer.ps1           démarre les serveurs MCP et l’application
+vues/                  une page Streamlit par fonction
+src/                   extraction, indexation et recherche dans les PDF
+src/agents/            agents LangChain et LangGraph, client MCP
+src/serveurs_mcp/      serveurs MCP des équipements et du SAV, agent n8n
+src/taches/            fine-tuning LoRA, évaluation et classification
+data/                  documents, fiches d’équipement, données SAV et tâches
+exemples/              démonstrations pas à pas de LangChain et LangGraph
+docs/                  documentation des agents et du fine-tuning, supports de cours
+modeles/               poids entraînés (non versionnés)
+```
+
+## Recherche documentaire
 
 - PyMuPDF extrait le texte des pages. LlamaIndex le découpe en passages.
 - E5 multilingue encode les textes, les lignes du tableau de démonstration et une description de figure en vecteurs de 384 valeurs.
@@ -16,7 +40,7 @@ Prérequis : Python 3.11, Docker Desktop avec moteur démarré et Ollama. Ouvrir
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install streamlit pymupdf llama-index-readers-file sentence-transformers pillow "psycopg[binary]" langchain-ollama
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### PostgreSQL et pgvector
@@ -38,13 +62,18 @@ docker exec maintidoc-db psql -U maintidoc -d maintidoc -v ON_ERROR_STOP=1 -c "C
 
 ### Ollama
 
-Démarrer Ollama depuis le menu Démarrer ou lancer `ollama serve` dans un terminal si le serveur est arrêté. Le laisser disponible sur le port 11434 et télécharger le modèle dans un autre terminal.
+Démarrer Ollama depuis le menu Démarrer ou lancer `ollama serve` dans un terminal si le serveur est arrêté. Le laisser disponible sur le port 11434 et télécharger les modèles dans un autre terminal.
+
+`qwen2.5:1.5b` sert à la page Questions sur un PDF, `qwen2.5:3b` aux agents.
 
 ```powershell
 ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:3b
 ```
 
-### Reconstruire l’index et lancer l’application
+Pour utiliser un autre modèle avec les agents, copier `.env.example` en `.env` et modifier `MODELE_LLM`.
+
+### Construire l’index du document de démonstration
 
 Placer le PDF de démonstration [Attention Is All You Need](https://arxiv.org/pdf/1706.03762) dans `data/attention.pdf`. Les scripts d’extraction ciblent la mise en page de l’exemplaire utilisé en cours.
 
@@ -56,10 +85,25 @@ Placer le PDF de démonstration [Attention Is All You Need](https://arxiv.org/pd
 .\.venv\Scripts\python.exe .\src\importer_embeddings.py
 .\.venv\Scripts\python.exe .\src\extraire_schema.py
 .\.venv\Scripts\python.exe .\src\indexer_figure.py
-.\.venv\Scripts\python.exe -m streamlit run .\app.py
 ```
 
-Le premier lancement des encodeurs télécharge les modèles. Les scripts d’import demandent le mot de passe PostgreSQL choisi à la création du conteneur. Dans Streamlit, ouvrir l’URL locale affichée par le terminal et saisir le même mot de passe.
+### Entraîner le modèle de classification
+
+La page Tâches a besoin de l’adaptateur LoRA, à entraîner une fois (environ 40 minutes sur CPU).
+
+```powershell
+.\.venv\Scripts\python.exe -m src.taches.entrainer_lora
+```
+
+## Lancer l’application
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\demarrer.ps1
+```
+
+Le script démarre les deux serveurs MCP et l’application, puis arrête les serveurs quand on quitte avec Ctrl+C. PostgreSQL n’est nécessaire que pour la page Questions sur un PDF.
+
+Le premier lancement des encodeurs télécharge les modèles. Les scripts d’import demandent le mot de passe PostgreSQL choisi à la création du conteneur. Dans la page Questions sur un PDF, saisir le même mot de passe.
 
 ## Démonstration et résultats
 
@@ -76,7 +120,7 @@ Pour tester un autre document, sélectionner un PDF autorisé, cliquer sur **Ind
 
 L’import prend en charge le texte sélectionnable. La figure, sa description et les deux lignes du Tableau 2 ont été préparées spécialement pour le PDF de démonstration. La question sur le nombre de têtes utilise une règle propre à cette démo. Le seuil de similarité de 0,78 est provisoire. Le routage de secours a fonctionné lors de la démo, tandis que le choix autonome par Qwen reste à valider. Les extraits affichés permettent de vérifier les réponses générées.
 
-## Activités suivantes
+## Documentation détaillée
 
-- [Activité 5 — Agentic AI : LangChain, LangGraph et MCP](activites/activite5/README.md) : agents, mémoire, tools, middlewares, RAG agentique, LangGraph Studio, Streamlit, serveur MCP, n8n et synthèse SAV multi-agents.
-- [Activité 6 — Fine-tuning LoRA de Qwen2.5-1.5B-Instruct](activites/activite6/README.md) : évaluation de référence, entraînement LoRA, rechargement, comparaison et fusion.
+- [Agents : LangChain, LangGraph et MCP](docs/agents.md) (activité 5)
+- [Classification des tâches : fine-tuning LoRA](docs/finetuning.md) (activité 6)
