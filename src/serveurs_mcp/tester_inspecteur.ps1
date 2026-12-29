@@ -1,5 +1,5 @@
 # Test du serveur MCP avec @modelcontextprotocol/inspector (mode CLI).
-# Prérequis : Node.js et le serveur démarré (python .\activites\activite5\C_mcp\mcp_server.py).
+# Prérequis : Node.js et le serveur démarré (python -m src.serveurs_mcp.equipements).
 # Interface graphique : npx @modelcontextprotocol/inspector  (Transport « Streamable HTTP », URL ci-dessous).
 $url = "http://127.0.0.1:24000/mcp"
 

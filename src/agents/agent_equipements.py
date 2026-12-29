@@ -1,25 +1,22 @@
 """C.2 — Agent LangGraph qui utilise le serveur MCP via streamable-http.
 
-Démarrer d'abord mcp_server.py, puis :
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite5\\C_mcp\\agent_mcp.py
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite5\\C_mcp\\agent_mcp.py "Le PX-200 est-il en retard d'entretien ?"
+Démarrer d'abord src.serveurs_mcp.equipements, puis :
+    .\\.venv\\Scripts\\python.exe -m src.agents.agent_equipements
+    .\\.venv\\Scripts\\python.exe -m src.agents.agent_equipements "Le PX-200 est-il en retard d'entretien ?"
 """
 
 import asyncio
 import os
 import sys
-from pathlib import Path
 from typing import Annotated, TypedDict
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.messages import AnyMessage, HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
-from client_mcp import outils_mcp
-from commun import creer_llm
+from src.agents.client_mcp import outils_mcp
+from src.agents.llm import creer_llm
 
 URL_MCP = os.getenv("MCP_URL", "http://127.0.0.1:24000/mcp")
 
@@ -45,19 +42,18 @@ def construire_graphe(outils):
     return g.compile()
 
 
-async def main():
+async def repondre(question):
     async with outils_mcp(URL_MCP) as outils:  # session streamable-http ouverte pendant l'échange
-        graphe = construire_graphe(outils)
+        resultat = await construire_graphe(outils).ainvoke({"messages": [HumanMessage(question)]})
+    return resultat["messages"][-1].content
 
-        async def repondre(question):
-            resultat = await graphe.ainvoke({"messages": [HumanMessage(question)]})
-            print("Réponse :", resultat["messages"][-1].content)
 
-        if len(sys.argv) > 1:
-            await repondre(" ".join(sys.argv[1:]))
-            return
-        while (question := input("\nQuestion (exit) : ").strip()) not in ("", "exit"):
-            await repondre(question)
+async def main():
+    if len(sys.argv) > 1:
+        print("Réponse :", await repondre(" ".join(sys.argv[1:])))
+        return
+    while (question := input("\nQuestion (exit) : ").strip()) not in ("", "exit"):
+        print("Réponse :", await repondre(question))
 
 
 if __name__ == "__main__":

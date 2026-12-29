@@ -5,16 +5,12 @@ persistante, PostgresSaver (langgraph-checkpoint-postgres) peut réutiliser la b
 PostgreSQL de MaintiDoc.
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
-from commun import creer_llm, derniere_reponse
+from src.agents.llm import creer_llm, derniere_reponse
 
 agent = create_agent(
     model=creer_llm(),

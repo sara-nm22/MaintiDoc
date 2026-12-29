@@ -8,11 +8,11 @@
 - orchestrateur      : classe la demande (documentation / garantie) et choisit l'agent ;
                        termine dès que reponse_finale est disponible.
 - agent_documentaire : agent ReAct dont l'unique outil, rag_multimodal, est distant :
-                       publié par serveur_mcp_rag.py et appelé via un client MCP (streamable-http).
+                       publié par src.serveurs_mcp.rag_sav et appelé via un client MCP (streamable-http).
 - agent_garantie     : agent ReAct avec l'outil local consulter_garantie (registre en lecture seule).
 
 Démarrer d'abord le serveur MCP, puis :
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite5\\D_synthese\\orchestrateur.py
+    .\\.venv\\Scripts\\python.exe -m src.agents.service_apres_vente
 """
 
 import asyncio
@@ -25,8 +25,6 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Annotated, Literal, Optional, TypedDict
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 from langchain.agents import create_agent
 from langchain.messages import AIMessage, AnyMessage, HumanMessage
 from langchain.tools import tool
@@ -34,11 +32,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
-from client_mcp import outils_mcp
-from commun import creer_llm
+from src.agents.client_mcp import outils_mcp
+from src.agents.llm import creer_llm
 
 URL_MCP_RAG = os.getenv("MCP_RAG_URL", "http://127.0.0.1:24001/mcp")
-REGISTRE = Path(__file__).resolve().parent / "donnees" / "registre_garantie.json"
+REGISTRE = Path(__file__).resolve().parents[2] / "data" / "sav" / "registre_garantie.json"
 Categorie = Literal["documentation", "garantie"]
 AGENT_PAR_CATEGORIE = {"documentation": "agent_documentaire", "garantie": "agent_garantie"}
 

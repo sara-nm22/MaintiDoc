@@ -1,8 +1,8 @@
 """Agent RAG multimodal placé derrière l'outil MCP rag_multimodal.
 
-- Les manuels (donnees/manuels/*.md) sont découpés par section « ## Page N — titre ».
-- Les figures (donnees/figures.json) sont indexées par leur légende et leur description.
-- La photo du client (donnees/photos/photos.json) est résolue par sa référence ; sa
+- Les manuels (data/sav/manuels/*.md) sont découpés par section « ## Page N — titre ».
+- Les figures (data/sav/figures.json) sont indexées par leur légende et leur description.
+- La photo du client (data/sav/photos/photos.json) est résolue par sa référence ; sa
   description textuelle joue le rôle de la sortie d'un modèle de vision.
 - Un agent LangChain dispose de deux tools (passages, figures) et produit une réponse
   sourcée : [manuel, page N] ou [figure id, page N].
@@ -10,11 +10,8 @@
 
 import json
 import re
-import sys
 from functools import lru_cache
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
@@ -22,10 +19,10 @@ from langchain.tools import tool
 from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
 
-from commun import creer_llm
-from rag_commun import EmbeddingsE5
+from src.agents.llm import creer_llm
+from src.agents.index_documents import EmbeddingsE5
 
-DONNEES = Path(__file__).resolve().parent / "donnees"
+DONNEES = Path(__file__).resolve().parents[2] / "data" / "sav"
 
 
 @lru_cache(maxsize=1)

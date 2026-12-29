@@ -1,18 +1,14 @@
-"""Interface web Streamlit pour le chatbot Agentic RAG LangGraph.
-
-    .\\.venv\\Scripts\\python.exe -m streamlit run .\\activites\\activite5\\B_langgraph\\agentic_rag\\app_streamlit.py
-"""
+"""Page Conversation : chatbot Agentic RAG (src/agents/rag_agentique.py) sur le PDF de démonstration."""
 
 import uuid
 
 import streamlit as st
 from langchain.messages import AIMessage, HumanMessage, ToolMessage
 
-from graph import compiler_avec_memoire
+from src.agents.rag_agentique import compiler_avec_memoire
 
-st.set_page_config(page_title="MaintiDoc — Agentic RAG", page_icon="🔧")
-st.title("MaintiDoc — Chatbot Agentic RAG (LangGraph)")
-st.caption("Le graphe décide de chercher, évalue les passages et reformule si nécessaire.")
+st.title("Conversation documentaire")
+st.caption("Document : attention.pdf. Le graphe décide de chercher, évalue les passages et reformule si nécessaire.")
 
 
 @st.cache_resource

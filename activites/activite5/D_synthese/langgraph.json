@@ -1,6 +1,0 @@
-{
-  "dependencies": [".."],
-  "graphs": {
-    "service_apres_vente": "./orchestrateur.py:graph"
-  }
-}

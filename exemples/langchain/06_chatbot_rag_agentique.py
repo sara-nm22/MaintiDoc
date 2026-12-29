@@ -4,22 +4,19 @@ L'agent décide lui-même d'appeler l'outil de recherche documentaire (retriever
 comme tool), peut reformuler et relancer une recherche, puis répond en citant les pages.
 La mémoire (InMemorySaver) permet les questions de suivi.
 
-    python 06_chatbot_rag_agentique.py            (chatbot interactif, « exit » pour quitter)
-    python 06_chatbot_rag_agentique.py "question"  (une seule question)
+    python -m exemples.langchain.06_chatbot_rag_agentique            (chatbot interactif, « exit » pour quitter)
+    python -m exemples.langchain.06_chatbot_rag_agentique "question"  (une seule question)
 """
 
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 from langchain.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from commun import creer_llm, derniere_reponse
-from rag_commun import rechercher
+from src.agents.llm import creer_llm, derniere_reponse
+from src.agents.index_documents import rechercher
 
 
 @tool

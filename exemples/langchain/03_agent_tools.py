@@ -1,20 +1,15 @@
 """A.3 — Ajout de tools personnalisés à l'agent (pattern ReAct)."""
 
-import sys
+import json
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 from langchain.tools import tool
 
-from commun import creer_llm, derniere_reponse
+from src.agents.llm import creer_llm, derniere_reponse
 
-EQUIPEMENTS = {
-    "PX-200": {"type": "imprimante", "site": "Atelier A", "dernier_entretien": "2026-10-02"},
-    "CMP-7": {"type": "compresseur", "site": "Atelier B", "dernier_entretien": "2026-06-18"},
-}
+EQUIPEMENTS = json.loads(Path("data/equipements.json").read_text(encoding="utf-8"))
 
 
 @tool

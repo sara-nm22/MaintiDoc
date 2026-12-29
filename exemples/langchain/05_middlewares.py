@@ -1,6 +1,6 @@
 """A.5 — Middlewares d'agent LangChain.
 
-Usage : python 05_middlewares.py [dynamic_model|dynamic_prompt|tool_errors|guardrails|hitl|tout]
+Usage : python -m exemples.langchain.05_middlewares [dynamic_model|dynamic_prompt|tool_errors|guardrails|hitl|tout]
 
 - dynamic_model  : choisit le modèle selon le contexte d'exécution (test / prod).
 - dynamic_prompt : adapte le prompt système au rôle de l'utilisateur.
@@ -10,10 +10,7 @@ Usage : python 05_middlewares.py [dynamic_model|dynamic_prompt|tool_errors|guard
 """
 
 import sys
-from pathlib import Path
 from typing import Any, TypedDict
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import AgentState, create_agent
 from langchain.agents.middleware import (
@@ -33,7 +30,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.runtime import Runtime
 from langgraph.types import Command
 
-from commun import MODELE_LEGER, creer_llm, derniere_reponse
+from src.agents.llm import MODELE_LEGER, creer_llm, derniere_reponse
 
 
 class Contexte(TypedDict, total=False):

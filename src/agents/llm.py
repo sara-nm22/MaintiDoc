@@ -1,4 +1,4 @@
-"""Fonctions partagées par les scripts de l'Activité 5.
+"""Fonctions partagées par les agents de MaintiDoc.
 
 Le modèle par défaut est Qwen 2.5 3B servi par Ollama, comme dans le prototype MaintiDoc.
 Pour utiliser un autre fournisseur, définir MODELE_LLM, par exemple :
@@ -10,8 +10,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-RACINE_ACTIVITE = Path(__file__).resolve().parent
-load_dotenv(RACINE_ACTIVITE / ".env", override=False)
+RACINE_PROJET = Path(__file__).resolve().parents[2]
+load_dotenv(RACINE_PROJET / ".env", override=False)
 
 MODELE_PAR_DEFAUT = "ollama:qwen2.5:3b"
 MODELE_LEGER = "ollama:qwen2.5:1.5b"

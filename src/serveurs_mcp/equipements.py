@@ -1,6 +1,6 @@
 """C.1 — Serveur MCP qui expose deux tools via le transport streamable-http.
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite5\\C_mcp\\mcp_server.py
+    .\\.venv\\Scripts\\python.exe -m src.serveurs_mcp.equipements
     -> http://127.0.0.1:24000/mcp
 
 Test avec l'inspecteur MCP (Node.js requis) :
@@ -8,8 +8,10 @@ Test avec l'inspecteur MCP (Node.js requis) :
     Transport : Streamable HTTP, URL : http://127.0.0.1:24000/mcp
 """
 
+import json
 import os
 from datetime import date, timedelta
+from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
@@ -18,11 +20,8 @@ PORT = int(os.getenv("MCP_PORT", "24000"))
 
 mcp = MCPServer(name="maintidoc-mcp")
 
-EQUIPEMENTS = {
-    "PX-200": {"type": "imprimante", "site": "Atelier A", "dernier_entretien": "2026-10-02", "intervalle_jours": 90},
-    "CMP-7": {"type": "compresseur", "site": "Atelier B", "dernier_entretien": "2026-06-18", "intervalle_jours": 180},
-    "LB-40": {"type": "ligne de broyage", "site": "Atelier C", "dernier_entretien": "2026-12-01", "intervalle_jours": 30},
-}
+FICHES = Path(__file__).resolve().parents[2] / "data" / "equipements.json"
+EQUIPEMENTS = json.loads(FICHES.read_text(encoding="utf-8"))
 
 
 @mcp.tool()

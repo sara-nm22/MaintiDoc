@@ -1,20 +1,16 @@
 """Serveur MCP qui publie l'outil distant rag_multimodal (transport streamable-http).
 
-    .\\.venv\\Scripts\\python.exe .\\activites\\activite5\\D_synthese\\serveur_mcp_rag.py
+    .\\.venv\\Scripts\\python.exe -m src.serveurs_mcp.rag_sav
     -> http://127.0.0.1:24001/mcp
 """
 
 import os
-import sys
-from pathlib import Path
 from typing import Annotated
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 
-import rag_multimodal as agent_rag
+from src.agents import rag_multimodal as agent_rag
 
 HOTE = os.getenv("MCP_HOTE", "127.0.0.1")
 PORT = int(os.getenv("MCP_RAG_PORT", "24001"))

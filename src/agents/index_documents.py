@@ -1,4 +1,4 @@
-"""Index vectoriel partagé par les chatbots RAG de l'Activité 5.
+"""Index vectoriel partagé par les agents RAG de MaintiDoc.
 
 Le PDF de démonstration de MaintiDoc (data/attention.pdf) est découpé en passages,
 encodé avec E5 multilingue (le même encodeur que le prototype) et stocké dans un

@@ -1,0 +1,5 @@
+{
+  "PX-200": {"type": "imprimante", "site": "Atelier A", "dernier_entretien": "2026-10-02", "intervalle_jours": 90},
+  "CMP-7": {"type": "compresseur", "site": "Atelier B", "dernier_entretien": "2026-06-18", "intervalle_jours": 180},
+  "LB-40": {"type": "ligne de broyage", "site": "Atelier C", "dernier_entretien": "2026-12-01", "intervalle_jours": 30}
+}

@@ -1,9 +1,9 @@
 """A.4 — Tools prédéfinis : DuckDuckGo, Tavily et PythonREPLTool.
 
 Usage :
-    python 04_tools_predefinis.py duckduckgo
-    python 04_tools_predefinis.py tavily        (TAVILY_API_KEY requise dans .env)
-    python 04_tools_predefinis.py python
+    python -m exemples.langchain.04_tools_predefinis duckduckgo
+    python -m exemples.langchain.04_tools_predefinis tavily        (TAVILY_API_KEY requise dans .env)
+    python -m exemples.langchain.04_tools_predefinis python
 
 Attention : PythonREPLTool exécute du code Python arbitraire sur la machine.
 À n'utiliser qu'en local, pour la démonstration.
@@ -12,15 +12,12 @@ Attention : PythonREPLTool exécute du code Python arbitraire sur la machine.
 import os
 import sys
 from datetime import date
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
 from langchain.tools import tool
 
-from commun import creer_llm, derniere_reponse
+from src.agents.llm import creer_llm, derniere_reponse
 
 
 @tool
@@ -50,7 +47,7 @@ def agent_tavily():
     from langchain_tavily import TavilySearch
 
     if not os.getenv("TAVILY_API_KEY"):
-        raise SystemExit("Définir TAVILY_API_KEY dans activites/activite5/.env")
+        raise SystemExit("Définir TAVILY_API_KEY dans .env à la racine")
     return create_agent(
         model=creer_llm(),
         tools=[TavilySearch(max_results=5, search_depth="advanced")],

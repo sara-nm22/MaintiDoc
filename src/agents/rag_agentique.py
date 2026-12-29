@@ -15,11 +15,8 @@ La variable `graph` est exportée pour LangGraph Studio (voir langgraph.json).
 """
 
 import sys
-from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 from uuid import uuid4
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from langchain.messages import AIMessage, AnyMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
 from langchain.tools import tool
@@ -28,8 +25,8 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, Field
 
-from commun import creer_llm
-from rag_commun import rechercher
+from src.agents.llm import creer_llm
+from src.agents.index_documents import rechercher
 
 MAX_REFORMULATIONS = 1
 

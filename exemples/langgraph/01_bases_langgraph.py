@@ -7,14 +7,11 @@
 5. Mémoire avec checkpointer (thread_id) et lecture de l'état.
 6. Streaming des étapes.
 
-Les exemples 1 à 3 n'utilisent pas de LLM. Usage : python 01_bases_langgraph.py [--sans-llm]
+Les exemples 1 à 3 n'utilisent pas de LLM. Usage : python -m exemples.langgraph.01_bases_langgraph [--sans-llm]
 """
 
 import sys
-from pathlib import Path
 from typing import Annotated, Literal, Sequence, TypedDict
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from langchain.messages import AIMessage, AnyMessage, HumanMessage
 from langchain.tools import tool
@@ -129,7 +126,7 @@ class EtatAgent(TypedDict):
 
 
 def construire_agent(checkpointer=None):
-    from commun import creer_llm
+    from src.agents.llm import creer_llm
 
     llm_outils = creer_llm().bind_tools(OUTILS)
 
