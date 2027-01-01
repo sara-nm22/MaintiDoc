@@ -79,7 +79,7 @@ def resumer_faits(donnees):
     if len(lignes) == 1:
         lignes.append("- aucune")
     entretien = donnees["prochain_entretien"]
-    lignes.append(f"Prochain entretien : {entretien['prochain_entretien']}" + (" (en retard)" if entretien["en_retard"] else ""))
+    lignes.append(f"\nProchain entretien : {entretien['prochain_entretien']}" + (" (en retard)" if entretien["en_retard"] else ""))
     return "\n".join(lignes)
 
 
