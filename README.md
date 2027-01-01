@@ -7,6 +7,7 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 | Questions sur un PDF | Indexer un PDF, poser une question et voir les passages sources | `vues/documents.py` |
 | Conversation | Chatbot Agentic RAG (LangGraph) sur le document de démonstration | `src/agents/rag_agentique.py` |
 | Équipements | Agent qui consulte les fiches et les entretiens par un serveur MCP | `src/agents/agent_equipements.py` |
+| Interventions et tickets | Historique des interventions par MCP et ticket créé après validation humaine | `src/agents/ticket.py` |
 | Service après-vente | Orchestrateur, agent documentaire multimodal et agent garantie | `src/agents/service_apres_vente.py` |
 | Tâches | Catégorie, priorité et caractère bloquant d’une tâche, avec Qwen affiné par LoRA | `src/taches/` |
 
@@ -19,6 +20,7 @@ vues/                  une page Streamlit par fonction
 src/                   extraction, indexation et recherche dans les PDF
 src/agents/            agents LangChain et LangGraph, client MCP
 src/serveurs_mcp/      serveurs MCP des équipements et du SAV, agent n8n
+src/tickets/           registre SQLite des tickets validés
 src/taches/            fine-tuning LoRA, évaluation et classification
 data/                  documents, fiches d’équipement, données SAV et tâches
 exemples/              démonstrations pas à pas de LangChain et LangGraph

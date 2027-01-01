@@ -4,6 +4,7 @@
   ],
   "graphs": {
     "agentic_rag": "./src/agents/rag_agentique.py:graph",
-    "service_apres_vente": "./src/agents/service_apres_vente.py:graph"
+    "service_apres_vente": "./src/agents/service_apres_vente.py:graph",
+    "ticket_maintenance": "./src/agents/ticket.py:graph"
   }
 }

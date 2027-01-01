@@ -29,7 +29,7 @@ L'installation est décrite dans le [README](../README.md). `qwen2.5:1.5b` sert 
   ```powershell
   .\.venv\Scripts\langgraph.exe dev
   ```
-  Studio s'ouvre sur `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024` avec les graphes `agentic_rag` et `service_apres_vente` (voir `langgraph.json`).
+  Studio s'ouvre sur `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024` avec les graphes `agentic_rag`, `service_apres_vente` et `ticket_maintenance` (voir `langgraph.json`).
 - **Interface** : page **Conversation** de l'application (`vues/conversation.py`).
 
 ## C — MCP (`src/serveurs_mcp/`)
@@ -68,3 +68,20 @@ START → orchestrateur ─(documentation)→ agent_documentaire ──MCP strea
 ```
 
 Le second script exécute les deux exemples de l'énoncé et vérifie la catégorie et l'agent attendus. La page **Service après-vente** de l'application utilise le même graphe.
+
+## E — Historique et ticket avec validation humaine
+
+```
+START → consulter ──MCP──→ preparer ─(ticket utile)→ validation ─(validé)→ creer → END
+                               └(inutile)→ END          └(refusé)→ END
+```
+
+- `consulter` lit l'historique et le prochain entretien par le serveur MCP. Ces faits sont recopiés tels quels dans le ticket : le LLM ne formule que le problème, le titre et la priorité.
+- `validation` utilise `interrupt()` de LangGraph : le graphe s'arrête jusqu'à la décision d'une personne, qui peut corriger le brouillon et doit donner son nom.
+- `creer` est le seul nœud qui écrit dans le registre (`data/processed/tickets.db`, non versionné). Une demande ne peut créer qu'un seul ticket.
+- Les demandes en attente sont gardées en mémoire : un brouillon non validé est perdu si l'application redémarre.
+- Le nom du valideur est saisi librement : il n'y a pas encore d'authentification.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.agents.ticket "La PX-200 fait encore des bourrages papier"
+```
