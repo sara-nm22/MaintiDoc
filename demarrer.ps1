@@ -3,7 +3,11 @@
 Set-Location $PSScriptRoot
 $python = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 
-$serveurs = foreach ($module in "src.serveurs_mcp.equipements", "src.serveurs_mcp.rag_sav") {
+$modules = @("src.serveurs_mcp.equipements", "src.serveurs_mcp.rag_sav")
+# Le bot Telegram ne démarre que si sa clé est renseignée dans .env.
+if ((Test-Path .env) -and (Select-String -Path .env -Pattern '^\s*TELEGRAM_TOKEN\s*=\s*[^\s#]' -Quiet)) { $modules += "src.messagerie.telegram" }
+
+$serveurs = foreach ($module in $modules) {
     Start-Process $python -ArgumentList "-m", $module -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru
 }
 

@@ -23,6 +23,7 @@ langgraph
 langgraph-cli[inmem]
 ddgs
 python-dotenv
+httpx  # bot Telegram
 
 # Serveurs et clients MCP
 mcp[cli]>=2.3  # SDK v2 : MCPServer et Client (requis aussi par langgraph-cli)

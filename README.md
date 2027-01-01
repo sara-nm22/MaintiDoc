@@ -22,6 +22,7 @@ src/documents/         extraction et index PGVector de tout PDF importé
 src/agents/            agents LangChain et LangGraph, client MCP
 src/serveurs_mcp/      serveurs MCP des équipements et du SAV, agent n8n
 src/securite/          comptes locaux et vérification des mots de passe
+src/messagerie/        bot Telegram
 src/tickets/           registre SQLite des tickets validés
 src/taches/            fine-tuning LoRA, évaluation et classification
 data/                  documents, fiches d’équipement, données SAV et tâches
@@ -119,6 +120,23 @@ powershell -ExecutionPolicy Bypass -File .\demarrer.ps1
 Le script démarre les deux serveurs MCP et l’application, puis arrête les serveurs quand on quitte avec Ctrl+C. PostgreSQL n’est nécessaire que pour la page Questions sur un PDF.
 
 Le premier lancement des encodeurs télécharge les modèles. Les scripts d’import demandent le mot de passe PostgreSQL choisi à la création du conteneur. Dans la page Questions sur un PDF, saisir le même mot de passe.
+
+## Bot Telegram
+
+Le bot donne accès aux mêmes agents depuis un téléphone, tant que le PC et l’application sont allumés.
+
+1. Dans Telegram, ouvrir **@BotFather**, envoyer `/newbot` et suivre les étapes.
+2. Copier `.env.example` en `.env` et y coller la clé dans `TELEGRAM_TOKEN`. Ne jamais partager cette clé.
+3. Relancer `demarrer.ps1`, puis écrire au bot : il répond avec l’identifiant Telegram de la personne.
+4. Mettre cet identifiant dans `.env`, par exemple `TELEGRAM_UTILISATEURS=123456789:Sara`, puis relancer.
+
+| Message | Effet |
+|---|---|
+| Une question | Service après-vente : manuels ou garantie |
+| `/equipement` + question | Fiches, entretiens et historique |
+| `/ticket` + problème | Brouillon avec les boutons **Valider** et **Refuser** |
+
+Seules les personnes listées sont acceptées, en conversation privée. Les messages passent par les serveurs de Telegram. Le bot ne lit pas encore les photos.
 
 ## Sécurité
 
