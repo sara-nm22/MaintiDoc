@@ -10,11 +10,11 @@ from src.tickets import registre
 
 
 @st.cache_resource
-def charger_graphe():
+def charger_graphe_tickets():
     return compiler_avec_memoire()
 
 
-graphe = charger_graphe()
+graphe = charger_graphe_tickets()
 
 st.title("Interventions et tickets")
 st.caption("L'assistant consulte l'historique et prépare un ticket. Rien n'est créé sans ta validation.")

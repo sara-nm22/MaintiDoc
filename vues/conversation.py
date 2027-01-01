@@ -12,11 +12,11 @@ st.caption("Document : attention.pdf. Le graphe décide de chercher, évalue les
 
 
 @st.cache_resource
-def charger_graphe():
+def charger_graphe_conversation():
     return compiler_avec_memoire()
 
 
-graphe = charger_graphe()
+graphe = charger_graphe_conversation()
 
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())
