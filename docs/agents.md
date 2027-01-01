@@ -58,6 +58,7 @@ START → orchestrateur ─(documentation)→ agent_documentaire ──MCP strea
 ```
 
 - `data/sav/manuels/` : manuels PX-200 et TX-50 découpés par page ; `data/sav/figures.json` : figures (légende + description) ; `data/sav/photos/` : photo `img_px200_01` et sa description (sortie d'un modèle de vision simulée).
+- Les sources sont ajoutées par le programme (`src/agents/sources.py`) à partir des passages trouvés, pas par le LLM. Si la demande cite un appareil, seul son manuel est consulté.
 - `data/sav/registre_garantie.json` : registre ouvert en lecture seule (`MappingProxyType`).
 - L'orchestrateur classe la demande avec une sortie structurée du LLM ; un routage par mots-clés prend le relais si le modèle échoue.
 

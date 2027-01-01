@@ -14,11 +14,12 @@ from functools import lru_cache
 from pathlib import Path
 
 from langchain.agents import create_agent
-from langchain.messages import HumanMessage
+from langchain.messages import HumanMessage, ToolMessage
 from langchain.tools import tool
 from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
 
+from src.agents import sources
 from src.agents.llm import creer_llm
 from src.agents.index_documents import EmbeddingsE5
 
@@ -62,31 +63,43 @@ def decrire_photo(reference):
     return None if photo is None else f"Photo {reference} ({photo['appareil']}) : {photo['description']}"
 
 
-@tool
-def rechercher_passages(requete: str) -> str:
-    """Recherche des passages dans les manuels des appareils (voyants, procédures, pannes)."""
-    docs = index_passages().similarity_search(requete, k=3)
-    return "\n\n".join(f"[{d.metadata['manuel']}, page {d.metadata['page']}] {d.page_content}" for d in docs)
+def manuel_cite(texte):
+    """Manuel de l'appareil nommé dans la demande ; None si aucun ou plusieurs."""
+    compact = re.sub(r"[\s_-]+", "", texte.lower())
+    cites = [m.name for m in sorted((DONNEES / "sources").glob("*.md")) if m.name.split("_")[0] in compact]
+    return cites[0] if len(cites) == 1 else None
 
 
-@tool
-def rechercher_figures(requete: str) -> str:
-    """Recherche des figures des manuels (pictogrammes, schémas) à partir d'une description visuelle."""
-    docs = index_figures().similarity_search(requete, k=2)
-    return "\n\n".join(f"[figure {d.metadata['id']}, {d.metadata['manuel']}, page {d.metadata['page']}] {d.page_content}" for d in docs)
+def creer_outils(manuel=None):
+    """Outils de recherche, limités à un manuel pour ne pas mélanger deux appareils."""
+    filtre = (lambda d: d.metadata["manuel"] == manuel) if manuel else None
+
+    @tool
+    def rechercher_passages(requete: str) -> str:
+        """Recherche des passages dans les manuels des appareils (voyants, procédures, pannes)."""
+        docs = index_passages().similarity_search(requete, k=3, filter=filtre)
+        return "\n\n".join(f"[{d.metadata['manuel']}, page {d.metadata['page']}] {d.page_content}" for d in docs)
+
+    @tool
+    def rechercher_figures(requete: str) -> str:
+        """Recherche des figures des manuels (pictogrammes, schémas) à partir d'une description visuelle."""
+        docs = index_figures().similarity_search(requete, k=2, filter=filtre)
+        return "\n\n".join(f"[figure {d.metadata['id']}, {d.metadata['manuel']}, page {d.metadata['page']}] {d.page_content}" for d in docs)
+
+    return [rechercher_passages, rechercher_figures]
 
 
 PROMPT = """Tu es l'agent documentaire du service après-vente.
 1. Appelle rechercher_passages avec les mots-clés de la question.
 2. Si une photo ou un pictogramme est mentionné, appelle aussi rechercher_figures avec la description de la photo.
 3. Réponds en français uniquement à partir des éléments trouvés.
-4. Termine par une ligne « Sources : » listant chaque élément utilisé, au format [manuel, page N] ou [figure id, page N].
+Les sources sont ajoutées automatiquement : ne les écris pas.
 Si rien ne correspond, dis que l'information n'est pas dans les manuels."""
 
 
-@lru_cache(maxsize=1)
-def agent_rag():
-    return create_agent(model=creer_llm(), tools=[rechercher_passages, rechercher_figures], system_prompt=PROMPT)
+@lru_cache(maxsize=8)
+def agent_rag(manuel=None):
+    return create_agent(model=creer_llm(), tools=creer_outils(manuel), system_prompt=PROMPT)
 
 
 def repondre(question, image_ref=None):
@@ -95,8 +108,10 @@ def repondre(question, image_ref=None):
     if image_ref and contexte_photo is None:
         contexte_photo = f"Photo {image_ref} introuvable."
     message = question if not contexte_photo else f"{question}\n\nDescription de la photo jointe : {contexte_photo}"
-    resultat = agent_rag().invoke({"messages": [HumanMessage(message)]})
-    return resultat["messages"][-1].content
+    resultat = agent_rag(manuel_cite(message)).invoke({"messages": [HumanMessage(message)]})
+    reponse, _ = sources.separer(resultat["messages"][-1].content)
+    trouves = [m.content for m in resultat["messages"] if isinstance(m, ToolMessage)]
+    return sources.ajouter(reponse, sources.choisir(reponse, trouves))
 
 
 if __name__ == "__main__":
