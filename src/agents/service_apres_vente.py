@@ -32,7 +32,6 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
-from src.agents import sources
 from src.agents.client_mcp import outils_mcp
 from src.agents.llm import creer_llm
 
@@ -137,21 +136,16 @@ async def agent_documentaire(etat: EtatSAV):
             tools=outils,
             system_prompt=(
                 "Tu es l'agent documentaire du SAV. Appelle toujours l'outil rag_multimodal avec la question du client "
-                "et, si elle existe, la référence de la photo (image_ref). Restitue ensuite sa réponse sans rien ajouter."
+                "et, si elle existe, la référence de la photo (image_ref). Réponds ensuite seulement : terminé."
             ),
         )
         consigne = f"Question du client : {etat['question']}\nimage_ref : {etat.get('image_ref') or 'aucune'}"
         resultat = await agent.ainvoke({"messages": [HumanMessage(consigne)]})
         retours = [m.content for m in resultat["messages"] if isinstance(m, ToolMessage) and m.status != "error"]
-        if retours:
-            reponse, _ = sources.separer(resultat["messages"][-1].content)
-        else:  # le modèle a répondu sans consulter les manuels : sa réponse n'est pas vérifiable
+        if not retours:  # le modèle a répondu sans consulter les manuels : sa réponse n'est pas vérifiable
             outil = next(o for o in outils if o.name == "rag_multimodal")
             retours = [await outil.ainvoke({"question": etat["question"], "image_ref": etat.get("image_ref")})]
-            reponse, _ = sources.separer(retours[0])
-    # Les références viennent de l'outil, pas du texte réécrit par le modèle.
-    references = list(dict.fromkeys(r for retour in retours for r in sources.separer(retour)[1]))
-    reponse = sources.ajouter(reponse, references)
+    reponse = retours[-1]  # texte de l'outil repris tel quel : une réécriture pourrait le déformer
     return {"reponse_finale": reponse, "messages": [AIMessage(reponse, name="agent_documentaire")]}
 
 

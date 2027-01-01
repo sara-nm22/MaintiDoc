@@ -70,6 +70,11 @@ def manuel_cite(texte):
     return cites[0] if len(cites) == 1 else None
 
 
+def texte_manuels(manuel=None):
+    fichiers = [DONNEES / "sources" / manuel] if manuel else sorted((DONNEES / "sources").glob("*.md"))
+    return "\n".join(f.read_text(encoding="utf-8") for f in fichiers)
+
+
 def creer_outils(manuel=None):
     """Outils de recherche, limités à un manuel pour ne pas mélanger deux appareils."""
     filtre = (lambda d: d.metadata["manuel"] == manuel) if manuel else None
@@ -92,7 +97,9 @@ def creer_outils(manuel=None):
 PROMPT = """Tu es l'agent documentaire du service après-vente.
 1. Appelle rechercher_passages avec les mots-clés de la question.
 2. Si une photo ou un pictogramme est mentionné, appelle aussi rechercher_figures avec la description de la photo.
-3. Réponds en français uniquement à partir des éléments trouvés.
+3. Réponds en français uniquement à partir des éléments trouvés, en trois phrases au maximum, sauf si le client demande une procédure.
+4. Ne parle que du voyant, du pictogramme ou du problème demandé : ignore les autres cas du manuel.
+5. N'ajoute aucune cause, conséquence ou recommandation qui n'est pas écrite. Garde les verbes du manuel : « prévoir » ne veut pas dire « remplacer ».
 Les sources sont ajoutées automatiquement : ne les écris pas.
 Si rien ne correspond, dis que l'information n'est pas dans les manuels."""
 
@@ -108,10 +115,14 @@ def repondre(question, image_ref=None):
     if image_ref and contexte_photo is None:
         contexte_photo = f"Photo {image_ref} introuvable."
     message = question if not contexte_photo else f"{question}\n\nDescription de la photo jointe : {contexte_photo}"
-    resultat = agent_rag(manuel_cite(message)).invoke({"messages": [HumanMessage(message)]})
-    reponse, _ = sources.separer(resultat["messages"][-1].content)
+    manuel = manuel_cite(message)
+    resultat = agent_rag(manuel).invoke({"messages": [HumanMessage(message)]})
     trouves = [m.content for m in resultat["messages"] if isinstance(m, ToolMessage)]
-    return sources.ajouter(reponse, sources.choisir(reponse, trouves))
+    reponse = resultat["messages"][-1].content
+    if inconnus := sources.absents(question, reponse, texte_manuels(manuel)):
+        # Le modèle a pu plaquer une autre procédure sur cette pièce : sa réponse n'est pas montrée.
+        return f"Les manuels ne mentionnent pas : {', '.join(inconnus)}. Je ne peux donc pas répondre de façon fiable. Reformulez la demande ou contactez le service après-vente."
+    return sources.ajouter(reponse, message, trouves)
 
 
 if __name__ == "__main__":
