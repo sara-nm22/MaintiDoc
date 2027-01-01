@@ -4,7 +4,7 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 
 | Page | Rôle | Code |
 |---|---|---|
-| Questions sur un PDF | Indexer un PDF, poser une question et voir les passages sources | `vues/documents.py` |
+| Questions sur un PDF | Indexer le texte, les tableaux et les images d’un PDF, poser une question et voir les sources | `vues/documents.py`, `src/documents/` |
 | Conversation | Chatbot Agentic RAG (LangGraph) sur le document de démonstration | `src/agents/rag_agentique.py` |
 | Équipements | Agent qui consulte les fiches et les entretiens par un serveur MCP | `src/agents/agent_equipements.py` |
 | Interventions et tickets | Historique des interventions par MCP et ticket créé après validation humaine | `src/agents/ticket.py` |
@@ -18,6 +18,7 @@ app.py                 point d’entrée unique (navigation)
 demarrer.ps1           démarre les serveurs MCP et l’application
 vues/                  une page Streamlit par fonction
 src/                   extraction, indexation et recherche dans les PDF
+src/documents/         extraction et index PGVector de tout PDF importé
 src/agents/            agents LangChain et LangGraph, client MCP
 src/serveurs_mcp/      serveurs MCP des équipements et du SAV, agent n8n
 src/tickets/           registre SQLite des tickets validés
@@ -31,6 +32,7 @@ modeles/               poids entraînés (non versionnés)
 ## Recherche documentaire
 
 - PyMuPDF extrait le texte des pages. LlamaIndex le découpe en passages.
+- Pour un PDF importé, un lecteur LlamaIndex (`src/documents/extraction.py`) extrait aussi les tableaux, dont les lignes et colonnes sont reconstruites avec la position des mots, et les images avec leur légende.
 - E5 multilingue encode les textes, les lignes du tableau de démonstration et une description de figure en vecteurs de 384 valeurs.
 - PostgreSQL avec pgvector stocke les passages et leurs métadonnées. CLIP utilise une table distincte pour les vecteurs de figures de 512 valeurs.
 - Streamlit permet de charger un PDF, de l’indexer et de consulter les sources. Qwen 2.5 1.5B, exécuté avec Ollama, génère une réponse à partir des extraits. LangChain expose les outils documentaires et visuels, avec un routage de secours en Python.
@@ -77,6 +79,8 @@ Pour utiliser un autre modèle avec les agents, copier `.env.example` en `.env` 
 
 ### Construire l’index du document de démonstration
 
+Si le port 5433 est déjà utilisé, créer le conteneur sur un autre port et définir `$env:MAINTIDOC_DB_PORT` avant de lancer l’application.
+
 Placer le PDF de démonstration [Attention Is All You Need](https://arxiv.org/pdf/1706.03762) dans `data/attention.pdf`. Les scripts d’extraction ciblent la mise en page de l’exemplaire utilisé en cours.
 
 ```powershell
@@ -120,7 +124,7 @@ Pour tester un autre document, sélectionner un PDF autorisé, cliquer sur **Ind
 
 ## Limites observées
 
-L’import prend en charge le texte sélectionnable. La figure, sa description et les deux lignes du Tableau 2 ont été préparées spécialement pour le PDF de démonstration. La question sur le nombre de têtes utilise une règle propre à cette démo. Le seuil de similarité de 0,78 est provisoire. Le routage de secours a fonctionné lors de la démo, tandis que le choix autonome par Qwen reste à valider. Les extraits affichés permettent de vérifier les réponses générées.
+L’import prend en charge le texte sélectionnable, les tableaux délimités par des traits et les images. Un tableau sans aucun trait, un PDF scanné et un schéma vectoriel sans légende ne sont pas reconnus. Les images sont décrites par leur légende et le texte qui les cite, pas encore par un modèle de vision. Des colonnes très serrées peuvent être réunies, comme le coût d’entraînement du Tableau 2. Dans le mode démonstration (sans PDF importé), la figure, sa description et les deux lignes du Tableau 2 ont été préparées spécialement. La question sur le nombre de têtes utilise une règle propre à cette démo. Le seuil de similarité de 0,78 est provisoire. Le routage de secours a fonctionné lors de la démo, tandis que le choix autonome par Qwen reste à valider. Les extraits affichés permettent de vérifier les réponses générées.
 
 ## Documentation détaillée
 

@@ -1,23 +1,29 @@
 import json
 import re
-from hashlib import sha256
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 import psycopg
-import pymupdf
 import streamlit as st
 from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
-from llama_index.core import Document
-from llama_index.core.node_parser import SentenceSplitter
-from sentence_transformers import SentenceTransformer
+
+from src.documents.index import (
+    MODELE_CLIP,
+    MODELE_E5,
+    charger_modele,
+    chercher_figures,
+    cibler_lignes,
+    connecter_postgresql,
+    images_des_sources,
+    indexer_pdf,
+    prefixe_document,
+    reference_citee,
+)
 
 
 RACINE = Path(__file__).resolve().parents[1]
-MODELE_E5 = "intfloat/multilingual-e5-small"
-MODELE_CLIP = "sentence-transformers/clip-ViT-B-32"
 MODELE_QWEN = "qwen2.5:1.5b"
 URL_OLLAMA = "http://127.0.0.1:11434"
 SEUIL_SIMILARITE = 0.78
@@ -27,92 +33,6 @@ LIGNES_TABLEAU = (
     "attention_tableau_2_ligne_02",
 )
 CHEMIN_FIGURE = RACINE / "data" / "images" / "attention_page_3_figure_1.png"
-
-
-@st.cache_resource
-def charger_modele(nom_modele):
-    return SentenceTransformer(nom_modele, device="cpu")
-
-
-def connecter_postgresql(mot_de_passe):
-    return psycopg.connect(
-        host="127.0.0.1",
-        port=5433,
-        dbname="maintidoc",
-        user="maintidoc",
-        password=mot_de_passe,
-        connect_timeout=5,
-    )
-
-
-def indexer_pdf(contenu, nom_document, prefixe_pdf, mot_de_passe):
-    documents = []
-
-    with pymupdf.open(stream=contenu, filetype="pdf") as pdf:
-        if pdf.needs_pass:
-            raise ValueError("Choisis un PDF qui s’ouvre sans mot de passe.")
-
-        for numero_page, page in enumerate(pdf, start=1):
-            texte = page.get_text("text").strip()
-            if texte:
-                documents.append(
-                    Document(text=texte, metadata={"page": numero_page})
-                )
-
-    if not documents:
-        raise ValueError("Aucun texte extractible. Choisis un PDF avec du texte sélectionnable.")
-
-    decoupeur = SentenceSplitter(chunk_size=250, chunk_overlap=40)
-    passages = decoupeur.get_nodes_from_documents(documents)
-    modele = charger_modele(MODELE_E5)
-    textes = []
-
-    for passage in passages:
-        texte = "passage: " + passage.text
-        tokens = modele.tokenizer(texte, truncation=False, verbose=False)
-        if len(tokens["input_ids"]) > modele.max_seq_length:
-            raise ValueError(
-                f"Un passage de la page {passage.metadata['page']} dépasse "
-                "la limite du modèle d’embeddings."
-            )
-        textes.append(texte)
-
-    vecteurs = modele.encode(textes, batch_size=8, normalize_embeddings=True)
-    lignes = []
-
-    for numero, (passage, vecteur) in enumerate(
-        zip(passages, vecteurs, strict=True), start=1
-    ):
-        lignes.append(
-            (
-                f"{prefixe_pdf}{numero:04d}",
-                nom_document,
-                passage.metadata["page"],
-                "texte",
-                passage.text,
-                MODELE_E5,
-                json.dumps(vecteur.tolist(), allow_nan=False),
-            )
-        )
-
-    with connecter_postgresql(mot_de_passe) as connexion:
-        with connexion.cursor() as curseur:
-            curseur.executemany(
-                """
-                INSERT INTO passages (id, document, page, type, texte, modele, embedding)
-                VALUES (%s, %s, %s, %s, %s, %s, %s::vector)
-                ON CONFLICT (id) DO UPDATE SET
-                    document = EXCLUDED.document,
-                    page = EXCLUDED.page,
-                    type = EXCLUDED.type,
-                    texte = EXCLUDED.texte,
-                    modele = EXCLUDED.modele,
-                    embedding = EXCLUDED.embedding
-                """,
-                lignes,
-            )
-
-    return len(lignes)
 
 
 def chercher_sources(question, mot_de_passe, prefixe_pdf):
@@ -146,6 +66,9 @@ def chercher_sources(question, mot_de_passe, prefixe_pdf):
     if prefixe_pdf is not None and expression_citee:
         libelle = " ".join(expression_citee.group(1).lower().split())
 
+    # « Tableau 2 » ou « Figure 1 » dans la question : l'élément cité passe en premier.
+    genre_cite, motif_cite = reference_citee(question) if prefixe_pdf is not None else (None, None)
+
     with connecter_postgresql(mot_de_passe) as connexion:
         candidats = connexion.execute(
             """
@@ -157,7 +80,7 @@ def chercher_sources(question, mot_de_passe, prefixe_pdf):
                            regexp_replace(lower(texte), '[[:space:]]+', ' ', 'g'),
                            %s::text
                        ) > 0
-                   ) AS correspondance_exacte
+                   ) OR COALESCE(type = %s::text AND texte ~* %s::text, FALSE) AS correspondance_exacte
             FROM passages
             WHERE modele = %s
               AND (
@@ -171,7 +94,7 @@ def chercher_sources(question, mot_de_passe, prefixe_pdf):
             ORDER BY correspondance_exacte DESC, distance, id
             LIMIT %s
             """,
-            (vecteur_sql, libelle, libelle, MODELE_E5, prefixe_pdf, prefixe_pdf, limite),
+            (vecteur_sql, libelle, libelle, genre_cite, motif_cite, MODELE_E5, prefixe_pdf, prefixe_pdf, limite),
         ).fetchall()
 
         if not candidats:
@@ -227,6 +150,12 @@ def generer_reponse(question, sources):
             "le score de la paire de langues dans la même ligne du tableau."
         )
 
+    elif any("\n- " in texte for _, _, _, texte in sources):
+        consigne += (
+            " Dans un tableau, chaque ligne commençant par un tiret décrit un seul élément : "
+            "lis uniquement la ligne de l'élément demandé, puis la colonne demandée."
+        )
+
     donnees = {
         "model": MODELE_QWEN,
         "stream": False,
@@ -264,17 +193,20 @@ def afficher_resultat(question, mot_de_passe, prefixe_pdf):
         return
 
     with st.spinner("Qwen prépare la réponse…"):
-        reponse = generer_reponse(question, sources)
+        reponse = generer_reponse(question, cibler_lignes(question, sources) if prefixe_pdf else sources)
 
     st.subheader("Réponse")
     st.write(reponse)
     st.subheader("Sources transmises à Qwen")
 
+    images = images_des_sources([source[0] for source in sources], mot_de_passe) if prefixe_pdf else {}
     for identifiant, document, page, texte in sources:
-        with st.expander(f"{document}, page {page} · {identifiant}"):
+        with st.expander(f"{document}, page {page} · {identifiant.rsplit(':', 1)[-1]}"):
             st.text(texte)
             if identifiant == "attention_figure_01_description" and CHEMIN_FIGURE.is_file():
                 st.image(str(CHEMIN_FIGURE), caption="Figure 1 · Page 3")
+            elif identifiant in images and (RACINE / images[identifiant]).is_file():
+                st.image(str(RACINE / images[identifiant]))
 
 
 def afficher_figure(description, mot_de_passe):
@@ -312,6 +244,23 @@ def afficher_figure(description, mot_de_passe):
     st.caption(f"Similarité CLIP : {score:.3f}")
 
 
+def afficher_figure_importee(question, description, mot_de_passe, prefixe_pdf):
+    with st.spinner("Recherche de la figure…"):
+        figures = chercher_figures(question, description, prefixe_pdf, mot_de_passe, limite=4)
+    if not figures:
+        st.info("Aucune image trouvée dans ce PDF.")
+        return
+    _, document, page, _, legende = figures[0]
+    # Une même figure peut contenir plusieurs images sous une seule légende.
+    chemins = [RACINE / f[3] for f in figures if f[2] == page and f[4] == legende and "sans légende" not in legende]
+    chemins = chemins or [RACINE / figures[0][3]]
+    if not all(chemin.is_file() for chemin in chemins):
+        st.error("Image introuvable. Indexe de nouveau le PDF.")
+        return
+    st.image([str(chemin) for chemin in sorted(chemins)], caption=[f"{document} · page {page}"] * len(chemins))
+    st.text(legende)
+
+
 def executer_agent(question, mot_de_passe, prefixe_pdf):
     @tool
     def rechercher_document(requete: str) -> str:
@@ -321,13 +270,14 @@ def executer_agent(question, mot_de_passe, prefixe_pdf):
 
     @tool
     def rechercher_figure(description: str) -> str:
-        """Affiche un schéma du PDF de démonstration à partir d'une description en anglais."""
-        afficher_figure(description, mot_de_passe)
+        """Affiche une image ou un schéma du PDF à partir d'une description en anglais."""
+        if prefixe_pdf is None:
+            afficher_figure(description, mot_de_passe)
+        else:
+            afficher_figure_importee(question, description, mot_de_passe, prefixe_pdf)
         return "Recherche de figure exécutée."
 
-    outils = {rechercher_document.name: rechercher_document}
-    if prefixe_pdf is None:
-        outils[rechercher_figure.name] = rechercher_figure
+    outils = {outil.name: outil for outil in (rechercher_document, rechercher_figure)}
 
     modele = ChatOllama(
         model=MODELE_QWEN,
@@ -370,10 +320,11 @@ def executer_agent(question, mot_de_passe, prefixe_pdf):
         nom_outil = rechercher_document.name
         origine = "routage de secours Python"
 
-        if prefixe_pdf is None and demande_affichage and demande_figure:
+        if demande_affichage and demande_figure:
             nom_outil = rechercher_figure.name
             arguments = {
-                "description": "A diagram of the Transformer encoder and decoder architecture"
+                "description": question if prefixe_pdf is not None
+                else "A diagram of the Transformer encoder and decoder architecture"
             }
 
     if nom_outil == rechercher_document.name:
@@ -397,8 +348,7 @@ prefixe_pdf = None
 
 if pdf_charge is not None:
     contenu_pdf = pdf_charge.getvalue()
-    empreinte = sha256(pdf_charge.name.encode("utf-8") + b"\0" + contenu_pdf)
-    prefixe_pdf = f"upload:{empreinte.hexdigest()}:"
+    prefixe_pdf = prefixe_document(pdf_charge.name, contenu_pdf)
     st.caption(f"PDF sélectionné : {pdf_charge.name}")
 else:
     st.caption("Document de démonstration : attention.pdf")
@@ -415,11 +365,14 @@ if indexer:
     else:
         try:
             with st.spinner("Indexation du PDF…"):
-                nombre_passages = indexer_pdf(
+                nombres = indexer_pdf(
                     contenu_pdf, pdf_charge.name, prefixe_pdf, mot_de_passe
                 )
             st.session_state["pdf_indexe"] = prefixe_pdf
-            st.success(f"{nombre_passages} passages indexés pour {pdf_charge.name}.")
+            st.success(
+                f"{pdf_charge.name} indexé : {nombres['texte']} passages de texte, "
+                f"{nombres['tableau']} parties de tableaux et {nombres['figure']} images."
+            )
         except (ValueError, RuntimeError, psycopg.Error) as erreur:
             st.error(f"Indexation impossible. {erreur}")
 

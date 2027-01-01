@@ -128,6 +128,27 @@ def reference_citee(question):
     return "figure", rf"^(figure|fig\.?|schéma)\s*{trouve[2]}[a-z]?\M"
 
 
+def _nom_de_ligne(ligne):
+    """Première cellule d'une ligne « - Colonne : valeur ; … », sans les références [32]."""
+    premiere = ligne.removeprefix("- ").split(" ; ")[0]
+    return " ".join(re.sub(r"\[\d+\]", "", premiere.split(" : ", 1)[-1]).casefold().split())
+
+
+def cibler_lignes(question, sources):
+    """Si la question nomme une ligne de tableau, ne garde que cette ligne : un petit LLM confond les lignes voisines."""
+    demande = " ".join(question.casefold().split())
+    trouvees = []
+    for source in sources:
+        for ligne in source[3].split("\n")[1:]:
+            nom = _nom_de_ligne(ligne) if ligne.startswith("- ") else ""
+            if len(nom) > 2 and re.search(rf"(?<!\w){re.escape(nom)}(?!\w)", demande):
+                trouvees.append((len(nom), source, ligne))
+    if not trouvees:
+        return sources
+    precision = max(t[0] for t in trouvees)  # « Transformer (big) » l'emporte sur « big »
+    return [(*s[:3], f"{s[3].splitlines()[0]}\n{ligne}") for taille, s, ligne in trouvees if taille == precision]
+
+
 def chercher_figures(question, description, prefixe, mot_de_passe, limite=1):
     """Figures d'un PDF importé. Le numéro cité passe en premier ; sinon les rangs E5 (légende) et CLIP (image) sont combinés."""
     genre, motif = reference_citee(question)
