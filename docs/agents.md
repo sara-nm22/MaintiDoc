@@ -34,7 +34,7 @@ L'installation est décrite dans le [README](../README.md). `qwen2.5:1.5b` sert 
 
 ## C — MCP (`src/serveurs_mcp/`)
 
-1. Serveur MCP avec deux tools (`consulter_equipement`, `prochain_entretien`), transport streamable-http :
+1. Serveur MCP avec les tools `consulter_equipement`, `prochain_entretien` et `historique_interventions` (données fictives de `data/interventions.json`), transport streamable-http :
    ```powershell
    .\.venv\Scripts\python.exe -m src.serveurs_mcp.equipements
    ```

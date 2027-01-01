@@ -1,0 +1,9 @@
+[
+  {"id": "INT-2026-014", "reference": "CMP-7", "date": "2026-06-18", "type": "preventif", "technicien": "T-02", "description": "Entretien semestriel : vidange, filtre à air remplacé, pression contrôlée à 8 bar.", "pieces": ["filtre à air"]},
+  {"id": "INT-2026-021", "reference": "PX-200", "date": "2026-07-09", "type": "correctif", "technicien": "T-01", "description": "Voyant orange et pictogramme de cartouche : toner bas. Cartouche TN-200 remplacée.", "pieces": ["cartouche TN-200"]},
+  {"id": "INT-2026-027", "reference": "CMP-7", "date": "2026-09-22", "type": "correctif", "technicien": "T-03", "description": "Fuite d'air au raccord de sortie. Joint remplacé, à surveiller.", "pieces": ["joint torique"]},
+  {"id": "INT-2026-030", "reference": "PX-200", "date": "2026-10-02", "type": "preventif", "technicien": "T-01", "description": "Entretien trimestriel : nettoyage du tambour et des rouleaux, page de test correcte.", "pieces": []},
+  {"id": "INT-2026-036", "reference": "PX-200", "date": "2026-11-17", "type": "correctif", "technicien": "T-02", "description": "Bourrages papier répétés. Feuille coincée retirée, guide papier réglé.", "pieces": []},
+  {"id": "INT-2026-038", "reference": "LB-40", "date": "2026-11-24", "type": "correctif", "technicien": "T-03", "description": "Vibration anormale du broyeur. Boulons du support resserrés.", "pieces": []},
+  {"id": "INT-2026-040", "reference": "LB-40", "date": "2026-12-01", "type": "preventif", "technicien": "T-03", "description": "Entretien mensuel : graissage des paliers et contrôle des courroies, usure légère constatée.", "pieces": ["graisse"]}
+]

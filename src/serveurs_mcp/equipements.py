@@ -1,4 +1,4 @@
-"""C.1 — Serveur MCP qui expose deux tools via le transport streamable-http.
+"""C.1 — Serveur MCP des équipements (fiche, entretien, historique) via le transport streamable-http.
 
     .\\.venv\\Scripts\\python.exe -m src.serveurs_mcp.equipements
     -> http://127.0.0.1:24000/mcp
@@ -20,8 +20,9 @@ PORT = int(os.getenv("MCP_PORT", "24000"))
 
 mcp = MCPServer(name="maintidoc-mcp")
 
-FICHES = Path(__file__).resolve().parents[2] / "data" / "equipements.json"
-EQUIPEMENTS = json.loads(FICHES.read_text(encoding="utf-8"))
+DONNEES = Path(__file__).resolve().parents[2] / "data"
+EQUIPEMENTS = json.loads((DONNEES / "equipements.json").read_text(encoding="utf-8"))
+INTERVENTIONS = json.loads((DONNEES / "interventions.json").read_text(encoding="utf-8"))
 
 
 @mcp.tool()
@@ -45,6 +46,16 @@ def prochain_entretien(reference: str) -> dict:
         "prochain_entretien": prochain.isoformat(),
         "en_retard": prochain < date.today(),
     }
+
+
+@mcp.tool()
+def historique_interventions(reference: str, limite: int = 5) -> dict:
+    """Retourne les dernières interventions faites sur un équipement (pannes, réparations, entretiens), de la plus récente à la plus ancienne."""
+    cle = reference.strip().upper()
+    if cle not in EQUIPEMENTS:
+        return {"erreur": f"Référence inconnue : {reference}", "references_connues": sorted(EQUIPEMENTS)}
+    trouvees = sorted((i for i in INTERVENTIONS if i["reference"] == cle), key=lambda i: i["date"], reverse=True)
+    return {"reference": cle, "total": len(trouvees), "interventions": trouvees[: max(1, min(limite, 20))]}
 
 
 if __name__ == "__main__":
