@@ -7,7 +7,7 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 | Questions sur un PDF | Indexer le texte, les tableaux et les images d’un PDF, poser une question et voir les sources | `vues/documents.py`, `src/documents/` |
 | Conversation | Chatbot Agentic RAG (LangGraph) sur le document de démonstration | `src/agents/rag_agentique.py` |
 | Équipements | Agent qui consulte les fiches et les entretiens par un serveur MCP | `src/agents/agent_equipements.py` |
-| Tickets | Historique des interventions par MCP et ticket créé après validation humaine | `src/agents/ticket.py` |
+| Tickets | Photo expliquée avec ses sources, historique des interventions par MCP et ticket créé après validation humaine, en une seule demande | `src/agents/ticket.py` |
 | Service après-vente | Orchestrateur, agent documentaire multimodal et agent garantie | `src/agents/service_apres_vente.py` |
 | Tâches | Catégorie, priorité et caractère bloquant d’une tâche, avec Qwen affiné par LoRA | `src/taches/` |
 

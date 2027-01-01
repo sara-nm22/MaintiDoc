@@ -73,10 +73,11 @@ Le second script exécute les deux exemples de l'énoncé et vérifie la catégo
 ## E — Historique et ticket avec validation humaine
 
 ```
-START → consulter ──MCP──→ preparer ─(ticket utile)→ validation ─(validé)→ creer → END
-                               └(inutile)→ END          └(refusé)→ END
+START → diagnostiquer ──MCP──→ consulter ──MCP──→ preparer ─(ticket utile)→ validation ─(validé)→ creer → END
+                                                      └(inutile)→ END          └(refusé)→ END
 ```
 
+- `diagnostiquer` explique la photo jointe avec l'outil distant `rag_multimodal` et ses sources (rien à faire sans photo). Il couvre l'exemple de l'énoncé : « Voici une photo du panneau de commande. Que signifie ce voyant orange ? Consulte les dernières interventions et prépare un ticket si nécessaire. »
 - `consulter` lit l'historique et le prochain entretien par le serveur MCP. Ces faits sont recopiés tels quels dans le ticket : le LLM ne formule que le problème, le titre et la priorité.
 - `validation` utilise `interrupt()` de LangGraph : le graphe s'arrête jusqu'à la décision d'une personne, qui peut corriger le brouillon. Le ticket est signé avec le compte connecté.
 - `creer` est le seul nœud qui écrit dans le registre (`data/processed/tickets.db`, non versionné). Une demande ne peut créer qu'un seul ticket.
@@ -85,4 +86,5 @@ START → consulter ──MCP──→ preparer ─(ticket utile)→ validation 
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.agents.ticket "La PX-200 fait encore des bourrages papier"
+.\.venv\Scripts\python.exe -m src.agents.ticket "Que signifie ce voyant sur img_px200_01 ? Prépare un ticket si nécessaire."
 ```

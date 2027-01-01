@@ -1,11 +1,13 @@
 """Page Tickets : consultation de l'historique par MCP et ticket créé après validation humaine (src/agents/ticket.py)."""
 
 import asyncio
+from pathlib import Path
 
 import streamlit as st
 
 from src.agents.agent_equipements import URL_MCP
-from src.agents.ticket import compiler_avec_memoire, decider, demander
+from src.agents.service_apres_vente import URL_MCP_RAG
+from src.agents.ticket import PHOTOS, compiler_avec_memoire, decider, demander
 from src.tickets import registre
 
 
@@ -17,7 +19,12 @@ def charger_graphe_tickets():
 graphe = charger_graphe_tickets()
 
 st.title("Interventions et tickets")
-st.caption("L'assistant consulte l'historique et prépare un ticket. Rien n'est créé sans votre validation.")
+st.caption("L'assistant explique la photo jointe, consulte l'historique et prépare un ticket. Rien n'est créé sans votre validation.")
+
+DOSSIER_PHOTOS = Path(__file__).resolve().parents[1] / "data" / "sav" / "photos"
+image_ref = st.selectbox("Photo jointe", [None, *PHOTOS], format_func=lambda ref: ref or "Aucune")
+if image_ref:
+    st.image(str(DOSSIER_PHOTOS / PHOTOS[image_ref]["fichier"]), caption=PHOTOS[image_ref]["appareil"], width=320)
 
 with st.form("demande_ticket"):
     demande = st.text_area("Demande", placeholder="La PX-200 fait encore des bourrages papier. Prépare un ticket si nécessaire.")
@@ -26,10 +33,10 @@ with st.form("demande_ticket"):
 if envoyer and demande.strip():
     st.session_state.pop("demande_ticket_en_cours", None)
     try:
-        with st.spinner("Consultation de l'historique et préparation…"):
-            st.session_state["demande_ticket_en_cours"] = asyncio.run(demander(graphe, demande.strip()))
+        with st.spinner("Analyse de la demande et préparation…"):
+            st.session_state["demande_ticket_en_cours"] = asyncio.run(demander(graphe, demande.strip(), image_ref))
     except Exception as erreur:
-        st.error(f"Demande impossible. Vérifiez qu'Ollama et le serveur MCP ({URL_MCP}) sont démarrés.")
+        st.error(f"Demande impossible. Vérifiez qu'Ollama et les serveurs MCP ({URL_MCP}, {URL_MCP_RAG}) sont démarrés.")
         st.caption(f"Détail : {erreur}")
 
 etat = st.session_state.get("demande_ticket_en_cours")
