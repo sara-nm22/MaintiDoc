@@ -196,12 +196,13 @@ def afficher_resultat(question, mot_de_passe, prefixe_pdf):
         reponse = generer_reponse(question, cibler_lignes(question, sources) if prefixe_pdf else sources)
 
     st.subheader("Réponse")
-    st.write(reponse)
-    st.subheader("Sources transmises à Qwen")
+    with st.container(border=True):
+        st.write(reponse)
+    st.subheader("Sources consultées")
 
     images = images_des_sources([source[0] for source in sources], mot_de_passe) if prefixe_pdf else {}
     for identifiant, document, page, texte in sources:
-        with st.expander(f"{document}, page {page} · {identifiant.rsplit(':', 1)[-1]}"):
+        with st.expander(icon=":material/article:", label=f"{document}, page {page} · {identifiant.rsplit(':', 1)[-1]}"):
             st.text(texte)
             if identifiant == "attention_figure_01_description" and CHEMIN_FIGURE.is_file():
                 st.image(str(CHEMIN_FIGURE), caption="Figure 1 · Page 3")
@@ -255,7 +256,7 @@ def afficher_figure_importee(question, description, mot_de_passe, prefixe_pdf):
     chemins = [RACINE / f[3] for f in figures if f[2] == page and f[4] == legende and "sans légende" not in legende]
     chemins = chemins or [RACINE / figures[0][3]]
     if not all(chemin.is_file() for chemin in chemins):
-        st.error("Image introuvable. Indexe de nouveau le PDF.")
+        st.error("Image introuvable. Indexez de nouveau le PDF.")
         return
     st.image([str(chemin) for chemin in sorted(chemins)], caption=[f"{document} · page {page}"] * len(chemins))
     st.text(legende)
@@ -341,6 +342,7 @@ def executer_agent(question, mot_de_passe, prefixe_pdf):
 
 
 st.title("Questions sur un PDF")
+st.caption("Interrogez le texte, les tableaux et les images d’un document. Chaque réponse est accompagnée de ses sources.")
 
 pdf_charge = st.file_uploader("Choisir un PDF", type=["pdf"])
 contenu_pdf = None
@@ -349,19 +351,20 @@ prefixe_pdf = None
 if pdf_charge is not None:
     contenu_pdf = pdf_charge.getvalue()
     prefixe_pdf = prefixe_document(pdf_charge.name, contenu_pdf)
-    st.caption(f"PDF sélectionné : {pdf_charge.name}")
+    st.markdown(f":material/description: Document : **{pdf_charge.name}**")
 else:
-    st.caption("Document de démonstration : attention.pdf")
+    st.markdown(":material/description: Document de démonstration : **attention.pdf**")
 
 with st.form("question_documentaire"):
-    question = st.text_input("Ta question")
+    question = st.text_input("Votre question", placeholder="Quelle est la valeur indiquée dans le tableau 2 ?")
     mot_de_passe = st.text_input("Mot de passe PostgreSQL", type="password")
-    envoyer = st.form_submit_button("Poser la question")
-    indexer = st.form_submit_button("Indexer le PDF", disabled=pdf_charge is None)
+    with st.container(horizontal=True):
+        envoyer = st.form_submit_button("Poser la question", type="primary")
+        indexer = st.form_submit_button("Indexer le PDF", icon=":material/database:", disabled=pdf_charge is None)
 
 if indexer:
     if not mot_de_passe:
-        st.warning("Saisis ton mot de passe PostgreSQL.")
+        st.warning("Saisissez votre mot de passe PostgreSQL.")
     else:
         try:
             with st.spinner("Indexation du PDF…"):
@@ -378,18 +381,18 @@ if indexer:
 
 if envoyer:
     if not question.strip() or not mot_de_passe:
-        st.warning("Saisis une question et ton mot de passe PostgreSQL.")
+        st.warning("Saisissez une question et votre mot de passe PostgreSQL.")
     elif prefixe_pdf is not None and st.session_state.get("pdf_indexe") != prefixe_pdf:
-        st.warning("Clique d’abord sur Indexer le PDF pour cette session.")
+        st.warning("Cliquez d’abord sur Indexer le PDF pour cette session.")
     else:
         try:
             executer_agent(question.strip(), mot_de_passe, prefixe_pdf)
         except psycopg.OperationalError:
             st.error(
-                "Connexion à PostgreSQL impossible. Vérifie le mot de passe "
+                "Connexion à PostgreSQL impossible. Vérifiez le mot de passe "
                 "et que maintidoc-db tourne sur le port 5433."
             )
         except (URLError, TimeoutError):
-            st.error("Vérifie qu’Ollama tourne et que qwen2.5:1.5b est disponible.")
+            st.error("Vérifiez qu’Ollama tourne et que qwen2.5:1.5b est disponible.")
         except Exception as erreur:
             st.error(f"Impossible d’exécuter la demande : {erreur}")

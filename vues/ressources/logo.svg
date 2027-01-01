@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 36" role="img" aria-label="MaintiDoc">
+  <path d="M5 3h17l8 8v22H5z" fill="none" stroke="#F2A33A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M11 27V16l6.5 6.5L24 16v11" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="40" y="26" font-family="'Segoe UI', sans-serif" font-size="23" font-weight="600" fill="#FFFFFF">MaintiDoc</text>
+</svg>

@@ -7,7 +7,7 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 | Questions sur un PDF | Indexer le texte, les tableaux et les images d’un PDF, poser une question et voir les sources | `vues/documents.py`, `src/documents/` |
 | Conversation | Chatbot Agentic RAG (LangGraph) sur le document de démonstration | `src/agents/rag_agentique.py` |
 | Équipements | Agent qui consulte les fiches et les entretiens par un serveur MCP | `src/agents/agent_equipements.py` |
-| Interventions et tickets | Historique des interventions par MCP et ticket créé après validation humaine | `src/agents/ticket.py` |
+| Tickets | Historique des interventions par MCP et ticket créé après validation humaine | `src/agents/ticket.py` |
 | Service après-vente | Orchestrateur, agent documentaire multimodal et agent garantie | `src/agents/service_apres_vente.py` |
 | Tâches | Catégorie, priorité et caractère bloquant d’une tâche, avec Qwen affiné par LoRA | `src/taches/` |
 
@@ -16,7 +16,8 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 ```
 app.py                 point d’entrée unique (navigation)
 demarrer.ps1           démarre les serveurs MCP et l’application
-vues/                  une page Streamlit par fonction
+vues/                  une page Streamlit par fonction, logos dans ressources/
+.streamlit/            thème et réglages de l’interface
 src/                   extraction, indexation et recherche dans les PDF
 src/documents/         extraction et index PGVector de tout PDF importé
 src/agents/            agents LangChain et LangGraph, client MCP

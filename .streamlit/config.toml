@@ -4,3 +4,31 @@ address = "127.0.0.1"
 
 [browser]
 serverAddress = "localhost"
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#0E5A6B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F6"
+textColor = "#1B2A30"
+linkColor = "#0E5A6B"
+borderColor = "#D3DCDF"
+showWidgetBorder = true
+font = "'Segoe UI', sans-serif"
+headingFont = "'Segoe UI Semibold', 'Segoe UI', sans-serif"
+codeFont = "Consolas, monospace"
+headingFontSizes = ["2rem", "1.35rem", "1.1rem"]
+headingFontWeights = [600, 600, 600]
+baseRadius = "4px"
+metricValueFontSize = "1.5rem"
+dataframeHeaderBackgroundColor = "#F2F5F6"
+
+[theme.sidebar]
+backgroundColor = "#12323C"
+secondaryBackgroundColor = "#1D4450"
+textColor = "#E8F0F2"
+primaryColor = "#F2A33A"
+borderColor = "#2F5864"
