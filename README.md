@@ -21,6 +21,7 @@ src/                   extraction, indexation et recherche dans les PDF
 src/documents/         extraction et index PGVector de tout PDF importé
 src/agents/            agents LangChain et LangGraph, client MCP
 src/serveurs_mcp/      serveurs MCP des équipements et du SAV, agent n8n
+src/securite/          comptes locaux et vérification des mots de passe
 src/tickets/           registre SQLite des tickets validés
 src/taches/            fine-tuning LoRA, évaluation et classification
 data/                  documents, fiches d’équipement, données SAV et tâches
@@ -101,6 +102,14 @@ La page Tâches a besoin de l’adaptateur LoRA, à entraîner une fois (environ
 .\.venv\Scripts\python.exe -m src.taches.entrainer_lora
 ```
 
+### Créer un compte
+
+L’application demande une connexion. Créer au moins un compte ; la même commande change le mot de passe d’un compte existant.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.securite.comptes
+```
+
 ## Lancer l’application
 
 ```powershell
@@ -110,6 +119,14 @@ powershell -ExecutionPolicy Bypass -File .\demarrer.ps1
 Le script démarre les deux serveurs MCP et l’application, puis arrête les serveurs quand on quitte avec Ctrl+C. PostgreSQL n’est nécessaire que pour la page Questions sur un PDF.
 
 Le premier lancement des encodeurs télécharge les modèles. Les scripts d’import demandent le mot de passe PostgreSQL choisi à la création du conteneur. Dans la page Questions sur un PDF, saisir le même mot de passe.
+
+## Sécurité
+
+- Aucune page n’est accessible sans connexion, et chaque ticket est signé avec le compte connecté.
+- Les mots de passe ne sont pas enregistrés : `data/processed/comptes.db` (non versionné) contient seulement leur empreinte scrypt avec un sel par compte.
+- Cinq erreurs de suite bloquent le compte cinq minutes.
+- L’application et les serveurs MCP n’écoutent que sur ce PC (`127.0.0.1`).
+- Limites : tous les comptes ont les mêmes droits, recharger la page demande une nouvelle connexion, et les serveurs MCP n’ont pas leur propre authentification.
 
 ## Démonstration et résultats
 

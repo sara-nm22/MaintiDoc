@@ -7,7 +7,11 @@ import streamlit as st
 
 st.set_page_config(page_title="MaintiDoc", page_icon="🔧")
 
-st.navigation(
+if "utilisateur" not in st.session_state:
+    st.navigation([st.Page("vues/connexion.py", title="Connexion", icon="🔒")], position="hidden").run()
+    st.stop()
+
+page = st.navigation(
     {
         "Documents": [
             st.Page("vues/documents.py", title="Questions sur un PDF", icon="📄", default=True),
@@ -20,4 +24,12 @@ st.navigation(
             st.Page("vues/taches.py", title="Tâches", icon="✅"),
         ],
     }
-).run()
+)
+
+with st.sidebar:
+    st.caption(f"Connecté : {st.session_state['utilisateur']}")
+    if st.button("Se déconnecter"):
+        st.session_state.clear()
+        st.rerun()
+
+page.run()

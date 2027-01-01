@@ -50,14 +50,14 @@ if etat:
             titre = st.text_input("Titre", brouillon["titre"], key=f"titre_{cle}")
             description = st.text_area("Description", brouillon["description"], height=220, key=f"description_{cle}")
             priorite = st.selectbox("Priorité", registre.PRIORITES, registre.PRIORITES.index(brouillon["priorite"]), key=f"priorite_{cle}")
-            valide_par = st.text_input("Validé par (nom)", key=f"nom_{cle}")
+            st.caption(f"Validé par : {st.session_state['utilisateur']}")
             valider = st.form_submit_button("Valider et créer le ticket", type="primary")
             refuser = st.form_submit_button("Refuser")
         if valider or refuser:
             ticket = {"equipement": brouillon["equipement"], "titre": titre, "description": description, "priorite": priorite}
             try:
                 st.session_state["demande_ticket_en_cours"] = asyncio.run(
-                    decider(graphe, cle, "valider" if valider else "refuser", ticket, valide_par)
+                    decider(graphe, cle, "valider" if valider else "refuser", ticket, st.session_state["utilisateur"])
                 )
                 st.rerun()
             except ValueError as erreur:

@@ -1,0 +1,6 @@
+[server]
+# L'application n'est accessible que depuis ce PC.
+address = "127.0.0.1"
+
+[browser]
+serverAddress = "localhost"

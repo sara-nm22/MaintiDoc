@@ -77,10 +77,10 @@ START → consulter ──MCP──→ preparer ─(ticket utile)→ validation 
 ```
 
 - `consulter` lit l'historique et le prochain entretien par le serveur MCP. Ces faits sont recopiés tels quels dans le ticket : le LLM ne formule que le problème, le titre et la priorité.
-- `validation` utilise `interrupt()` de LangGraph : le graphe s'arrête jusqu'à la décision d'une personne, qui peut corriger le brouillon et doit donner son nom.
+- `validation` utilise `interrupt()` de LangGraph : le graphe s'arrête jusqu'à la décision d'une personne, qui peut corriger le brouillon. Le ticket est signé avec le compte connecté.
 - `creer` est le seul nœud qui écrit dans le registre (`data/processed/tickets.db`, non versionné). Une demande ne peut créer qu'un seul ticket.
 - Les demandes en attente sont gardées en mémoire : un brouillon non validé est perdu si l'application redémarre.
-- Le nom du valideur est saisi librement : il n'y a pas encore d'authentification.
+- En ligne de commande (`python -m src.agents.ticket`), le nom du valideur est saisi librement ; dans l'application, il vient de la connexion.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.agents.ticket "La PX-200 fait encore des bourrages papier"
