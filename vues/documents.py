@@ -223,7 +223,7 @@ def afficher_figure(description, mot_de_passe):
                 SELECT document, page, numero_figure, chemin_image,
                        1 - (embedding <=> %s::vector) AS similarite
                 FROM figures
-                WHERE modele = %s AND document = %s
+                WHERE modele = %s AND document = %s AND NOT starts_with(id, 'upload:')
                 ORDER BY similarite DESC, id
                 LIMIT 1
                 """,
