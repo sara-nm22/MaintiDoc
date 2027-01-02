@@ -11,6 +11,30 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 | Service après-vente | Orchestrateur, agent documentaire multimodal et agent garantie | `src/agents/service_apres_vente.py` |
 | Tâches | Catégorie, priorité et caractère bloquant d’une tâche, avec Qwen affiné par LoRA | `src/taches/` |
 
+## Aperçu
+
+**Photo, historique et ticket en une seule demande.** Le voyant est expliqué avec l’extrait exact du manuel. Le ticket n’est créé qu’après validation humaine. La description de la photo d’exemple est préparée à l’avance.
+
+![Photo expliquée avec l’extrait du manuel et l’historique](docs/captures/ticket_photo.png)
+
+![Ticket créé après validation, signé par la personne connectée](docs/captures/ticket_valide.png)
+
+| Questions sur un PDF | Conversation (Agentic RAG) |
+|---|---|
+| ![Réponse sur un PDF](docs/captures/pdf.png) | ![Conversation documentaire](docs/captures/conversation.png) |
+
+| Équipements (MCP) | Tâches (LoRA) |
+|---|---|
+| ![Prochain entretien d’un équipement](docs/captures/equipements.png) | ![Classement d’une tâche et scores](docs/captures/taches.png) |
+
+| Service après-vente : garantie | Service après-vente : refus d’inventer |
+|---|---|
+| ![Vérification de garantie](docs/captures/sav_garantie.png) | ![Pièce absente du manuel](docs/captures/sav_refus.png) |
+
+| Telegram : questions | Telegram : brouillon de ticket |
+|---|---|
+| ![Questions posées au bot](docs/captures/telegram_questions.png) | ![Brouillon refusé avec les boutons](docs/captures/telegram_ticket.png) |
+
 ## Organisation
 
 ```
