@@ -13,9 +13,15 @@ Application d’aide à la maintenance réalisée par Sara Naim à l’EMSI. Mai
 
 ## Aperçu
 
-**Vidéo de démonstration (2 min 18).** Les attentes sont raccourcies et signalées à l’écran. Cliquer sur l’image pour ouvrir la vidéo.
+### Vidéo de démonstration
 
-[![Bilan des 12 tests filmés](docs/captures/bilan_tests.png)](docs/demonstration/demonstration_finale.mp4)
+[![Aperçu animé de la démonstration](docs/demonstration/apercu.gif)](docs/demonstration/demonstration_finale.mp4)
+
+**[▶ Voir la vidéo complète (2 min 18)](docs/demonstration/demonstration_finale.mp4)**. L’aperçu ci-dessus est accéléré deux fois. Les attentes sont raccourcies et signalées à l’écran.
+
+![Bilan des 12 tests filmés](docs/captures/bilan_tests.png)
+
+### Captures
 
 **Photo, historique et ticket en une seule demande.** Le voyant est expliqué avec l’extrait exact du manuel. Le ticket n’est créé qu’après validation humaine. La description de la photo d’exemple est préparée à l’avance.
 
